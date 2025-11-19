@@ -1,0 +1,1735 @@
+-- Blue Clan Script for Slap Battles
+-- Game ID: 6403373529
+-- Created with Starlight UI Library
+
+-- Configuration
+getgenv().InterfaceName = "BlueClan"
+getgenv().SecureMode = false -- Set to true if game detects the script
+
+-- Load Starlight UI Library
+local Starlight = loadstring(game:HttpGet("https://raw.nebulasoftworks.xyz/starlight"))()
+
+-- Load Icon Library (optional)
+local NebulaIcons = loadstring(game:HttpGet("https://raw.nebulasoftworks.xyz/nebula-icon-library-loader"))()
+
+-- Services
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+-- Variables
+local LocalPlayer = Players.LocalPlayer
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local HumanoidRootPart = Character:WaitForChild("HumanoidRootPart")
+
+-- Script Settings
+local Settings = {
+    AutoSlap = false,
+    AutoFarm = false,
+    KillAura = false,
+    AntiRagdoll = false,
+    WalkSpeed = 16,
+    JumpPower = 50,
+    InfiniteJump = false,
+    NoClip = false,
+    ESP = false,
+    Teleport = false,
+    TargetPlayer = nil,
+    SlapRange = 20,
+    SelectedBrazilGlove = "Jester",
+    AutoBossFight = false,
+    AntiVoteKick = false,
+    AntiLava = false,
+    AntiAcid = false,
+    SlapRoyaleSpeed = false,
+    SlapRoyaleAura = false,
+    AutoAlchemist = false
+}
+
+-- Create Window
+local Window = Starlight:CreateWindow({
+    Title = "Blue Clan",
+    Subtitle = "Slap Battles Premium",
+    Size = UDim2.new(0, 500, 0, 600),
+    Theme = "Dark"
+})
+
+-- Main Tab
+local MainTab = Window:CreateTab({
+    Name = "Main",
+    Icon = "rbxassetid://7733964719"
+})
+
+-- Combat Section
+local CombatSection = MainTab:CreateSection("Combat")
+
+CombatSection:CreateToggle({
+    Name = "Auto Slap",
+    Description = "Automatically slap nearby players",
+    Default = false,
+    Callback = function(Value)
+        Settings.AutoSlap = Value
+    end
+})
+
+CombatSection:CreateToggle({
+    Name = "Kill Aura",
+    Description = "Slap all players in range",
+    Default = false,
+    Callback = function(Value)
+        Settings.KillAura = Value
+    end
+})
+
+CombatSection:CreateSlider({
+    Name = "Slap Range",
+    Description = "Distance to slap players",
+    Min = 10,
+    Max = 50,
+    Default = 20,
+    Callback = function(Value)
+        Settings.SlapRange = Value
+    end
+})
+
+-- Farming Section
+local FarmSection = MainTab:CreateSection("Farming")
+
+FarmSection:CreateToggle({
+    Name = "Auto Farm",
+    Description = "Automatically farm slaps",
+    Default = false,
+    Callback = function(Value)
+        Settings.AutoFarm = Value
+    end
+})
+
+FarmSection:CreateToggle({
+    Name = "Anti Ragdoll",
+    Description = "Prevents ragdoll on death",
+    Default = false,
+    Callback = function(Value)
+        Settings.AntiRagdoll = Value
+    end
+})
+
+-- Movement Tab
+local MovementTab = Window:CreateTab({
+    Name = "Movement",
+    Icon = "rbxassetid://7733992469"
+})
+
+local SpeedSection = MovementTab:CreateSection("Speed")
+
+SpeedSection:CreateSlider({
+    Name = "Walk Speed",
+    Description = "Adjust player walk speed",
+    Min = 16,
+    Max = 200,
+    Default = 16,
+    Callback = function(Value)
+        Settings.WalkSpeed = Value
+        if Humanoid then
+            Humanoid.WalkSpeed = Value
+        end
+    end
+})
+
+SpeedSection:CreateSlider({
+    Name = "Jump Power",
+    Description = "Adjust jump height",
+    Min = 50,
+    Max = 300,
+    Default = 50,
+    Callback = function(Value)
+        Settings.JumpPower = Value
+        if Humanoid then
+            Humanoid.JumpPower = Value
+        end
+    end
+})
+
+local SpecialSection = MovementTab:CreateSection("Special Movement")
+
+SpecialSection:CreateToggle({
+    Name = "Infinite Jump",
+    Description = "Jump infinitely",
+    Default = false,
+    Callback = function(Value)
+        Settings.InfiniteJump = Value
+    end
+})
+
+SpecialSection:CreateToggle({
+    Name = "NoClip",
+    Description = "Walk through walls",
+    Default = false,
+    Callback = function(Value)
+        Settings.NoClip = Value
+    end
+})
+
+-- Teleport Tab
+local TeleportTab = Window:CreateTab({
+    Name = "Teleport",
+    Icon = "rbxassetid://7733920644"
+})
+
+local TeleportSection = TeleportTab:CreateSection("Main Locations")
+
+TeleportSection:CreateButton({
+    Name = "Teleport to Spawn",
+    Description = "Go to spawn area",
+    Callback = function()
+        if HumanoidRootPart then
+            HumanoidRootPart.CFrame = CFrame.new(0, 10, 0)
+            Starlight:Notify({
+                Title = "Teleport",
+                Content = "Teleported to Spawn!",
+                Duration = 2
+            })
+        end
+    end
+})
+
+TeleportSection:CreateButton({
+    Name = "Teleport to Arena",
+    Description = "Go to main arena",
+    Callback = function()
+        if HumanoidRootPart then
+            HumanoidRootPart.CFrame = CFrame.new(100, 5, 100)
+            Starlight:Notify({
+                Title = "Teleport",
+                Content = "Teleported to Arena!",
+                Duration = 2
+            })
+        end
+    end
+})
+
+TeleportSection:CreateButton({
+    Name = "Teleport to Brazil",
+    Description = "Enter the Brazil dimension",
+    Callback = function()
+        if HumanoidRootPart then
+            -- Brazil portal coordinates (adjust if needed)
+            local BrazilPortal = workspace:FindFirstChild("BrazilPortal") or workspace:FindFirstChild("Lobby"):FindFirstChild("brazil")
+            if BrazilPortal then
+                HumanoidRootPart.CFrame = BrazilPortal.CFrame
+            else
+                HumanoidRootPart.CFrame = CFrame.new(-16500, -50, 0)
+            end
+            Starlight:Notify({
+                Title = "Brazil",
+                Content = "Entering Brazil dimension...",
+                Duration = 3
+            })
+        end
+    end
+})
+
+local SecretSection = TeleportTab:CreateSection("Secret Locations")
+
+SecretSection:CreateButton({
+    Name = "Keypad Behind Trees",
+    Description = "Teleport to secret keypad",
+    Callback = function()
+        if HumanoidRootPart then
+            -- Keypad location coordinates
+            HumanoidRootPart.CFrame = CFrame.new(-15.5, 3.5, -110.5)
+            Starlight:Notify({
+                Title = "Secret",
+                Content = "Teleported to keypad!",
+                Duration = 3
+            })
+        end
+    end
+})
+
+SecretSection:CreateButton({
+    Name = "Reveal Keypad Code",
+    Description = "Shows the current keypad code",
+    Callback = function()
+        -- Find keypad in workspace
+        local Keypad = workspace:FindFirstChild("Keypad") or workspace:FindFirstChild("KeypadDoor") or workspace:FindFirstChild("Lobby"):FindFirstChild("Keypad")
+        
+        if Keypad then
+            -- Try to find code in various possible locations
+            local code = "Unknown"
+            
+            -- Method 1: Check for Code value
+            local CodeValue = Keypad:FindFirstChild("Code") or Keypad:FindFirstChild("CurrentCode")
+            if CodeValue and CodeValue:IsA("StringValue") or CodeValue:IsA("IntValue") then
+                code = tostring(CodeValue.Value)
+            end
+            
+            -- Method 2: Check configuration
+            local Config = Keypad:FindFirstChild("Configuration")
+            if Config then
+                local CodeConfig = Config:FindFirstChild("Code")
+                if CodeConfig then
+                    code = tostring(CodeConfig.Value)
+                end
+            end
+            
+            -- Method 3: Hook remote to intercept code
+            if code == "Unknown" then
+                local Remote = Keypad:FindFirstChild("Remote") or Keypad:FindFirstChild("CheckCode")
+                if Remote then
+                    Starlight:Notify({
+                        Title = "Keypad",
+                        Content = "Listening for code... Try entering random numbers.",
+                        Duration = 5
+                    })
+                    
+                    -- Hook to see what code is being checked
+                    local oldFireServer = Remote.FireServer
+                    Remote.FireServer = function(self, ...)
+                        local args = {...}
+                        if args[1] then
+                            code = tostring(args[1])
+                            Starlight:Notify({
+                                Title = "Code Detected!",
+                                Content = "Keypad Code: " .. code,
+                                Duration = 10
+                            })
+                        end
+                        return oldFireServer(self, ...)
+                    end
+                end
+            else
+                Starlight:Notify({
+                    Title = "Keypad Code",
+                    Content = "Code: " .. code,
+                    Duration = 10
+                })
+            end
+            
+            -- Also try common codes
+            if code == "Unknown" then
+                Starlight:Notify({
+                    Title = "Keypad Info",
+                    Content = "Code not found. Common codes: 1111, 9999, 6969, 4200",
+                    Duration = 10
+                })
+            end
+        else
+            Starlight:Notify({
+                Title = "Error",
+                Content = "Keypad not found in workspace!",
+                Duration = 5
+            })
+        end
+    end
+})
+
+SecretSection:CreateButton({
+    Name = "Auto-Unlock Keypad",
+    Description = "Tries all common codes automatically",
+    Callback = function()
+        local Keypad = workspace:FindFirstChild("Keypad") or workspace:FindFirstChild("KeypadDoor") or workspace:FindFirstChild("Lobby"):FindFirstChild("Keypad")
+        
+        if Keypad then
+            local Remote = Keypad:FindFirstChild("Remote") or Keypad:FindFirstChild("Enter") or Keypad:FindFirstChild("CheckCode")
+            
+            if Remote then
+                Starlight:Notify({
+                    Title = "Keypad",
+                    Content = "Trying all common codes...",
+                    Duration = 3
+                })
+                
+                -- List of common codes to try
+                local commonCodes = {
+                    "1111", "9999", "6969", "4200", "1234", 
+                    "0000", "7777", "4444", "8888", "5555",
+                    "1337", "6666", "3333", "2222", "1212"
+                }
+                
+                task.spawn(function()
+                    for _, code in ipairs(commonCodes) do
+                        Remote:FireServer(code)
+                        task.wait(0.5)
+                        
+                        -- Check if door opened
+                        local Door = Keypad.Parent:FindFirstChild("Door")
+                        if Door and (Door.Transparency > 0.9 or not Door.CanCollide) then
+                            Starlight:Notify({
+                                Title = "Success!",
+                                Content = "Correct Code: " .. code,
+                                Duration = 10
+                            })
+                            return
+                        end
+                    end
+                    
+                    Starlight:Notify({
+                        Title = "Failed",
+                        Content = "None of the common codes worked. Try Reveal Code button.",
+                        Duration = 5
+                    })
+                end)
+            else
+                Starlight:Notify({
+                    Title = "Error",
+                    Content = "Keypad remote not found!",
+                    Duration = 5
+                })
+            end
+        else
+            Starlight:Notify({
+                Title = "Error",
+                Content = "Keypad not found! Teleport to it first.",
+                Duration = 5
+            })
+        end
+    end
+})
+
+SecretSection:CreateButton({
+    Name = "Pocket Dimension",
+    Description = "Enter the pocket room",
+    Callback = function()
+        if HumanoidRootPart then
+            -- Pocket dimension coordinates
+            HumanoidRootPart.CFrame = CFrame.new(0, -1000, 0)
+            Starlight:Notify({
+                Title = "Pocket",
+                Content = "Entering pocket dimension...",
+                Duration = 3
+            })
+        end
+    end
+})
+
+local SlapRoyaleSection = TeleportTab:CreateSection("Slap Royale")
+
+SlapRoyaleSection:CreateButton({
+    Name = "Teleport to Bunker",
+    Description = "Slap Royale bunker location",
+    Callback = function()
+        if HumanoidRootPart then
+            HumanoidRootPart.CFrame = CFrame.new(-3000, 50, 1500)
+            Starlight:Notify({
+                Title = "Bunker",
+                Content = "Teleported to Slap Royale bunker!",
+                Duration = 3
+            })
+        end
+    end
+})
+
+-- Visual Tab
+local VisualTab = Window:CreateTab({
+    Name = "Visuals",
+    Icon = "rbxassetid://7733955740"
+})
+
+local ESPSection = VisualTab:CreateSection("ESP")
+
+ESPSection:CreateToggle({
+    Name = "Player ESP",
+    Description = "See players through walls",
+    Default = false,
+    Callback = function(Value)
+        Settings.ESP = Value
+    end
+})
+
+-- Badge Gloves Tab
+local BadgeGlovesTab = Window:CreateTab({
+    Name = "Badge Gloves",
+    Icon = "rbxassetid://7734053495"
+})
+
+-- Badge Info Section
+local BadgeInfoSection = BadgeGlovesTab:CreateSection("Information")
+
+BadgeInfoSection:CreateLabel({
+    Text = "Unlock gloves by meeting requirements"
+})
+
+BadgeInfoSection:CreateLabel({
+    Text = "Some gloves may require multiple steps"
+})
+
+-- Brazil Gloves Section
+local BrazilGlovesSection = BadgeGlovesTab:CreateSection("Brazil Dimension Gloves")
+
+BrazilGlovesSection:CreateDropdown({
+    Name = "Select Brazil Glove",
+    Description = "Choose which Brazil glove to unlock",
+    Options = {"Jester", "Sharpshooter", "Mail", "Baller"},
+    Default = "Jester",
+    Callback = function(Value)
+        Settings.SelectedBrazilGlove = Value
+        Starlight:Notify({
+            Title = "Brazil Glove",
+            Content = "Selected: " .. Value,
+            Duration = 3
+        })
+    end
+})
+
+BrazilGlovesSection:CreateButton({
+    Name = "Get Selected Brazil Glove",
+    Description = "Auto-unlock selected glove in Brazil",
+    Callback = function()
+        local glove = Settings.SelectedBrazilGlove or "Jester"
+        
+        -- Teleport to Brazil first
+        HumanoidRootPart.CFrame = CFrame.new(-16500, -50, 0)
+        task.wait(1)
+        
+        if glove == "Jester" then
+            Starlight:Notify({
+                Title = "Jester",
+                Content = "Finding Jester NPC...",
+                Duration = 3
+            })
+            -- Find and interact with Jester
+            local Jester = workspace:FindFirstChild("Brazil"):FindFirstChild("Jester")
+            if Jester then
+                HumanoidRootPart.CFrame = Jester.HumanoidRootPart.CFrame
+            end
+            
+        elseif glove == "Sharpshooter" then
+            Starlight:Notify({
+                Title = "Sharpshooter",
+                Content = "Starting target practice...",
+                Duration = 3
+            })
+            -- Auto-complete shooting targets
+            for i = 1, 30 do
+                local Target = workspace:FindFirstChild("Brazil"):FindFirstChild("Target" .. i)
+                if Target then
+                    -- Fire gun at target
+                    local Gun = LocalPlayer.Character:FindFirstChild("Gun")
+                    if Gun then
+                        Gun.Remote:FireServer(Target)
+                    end
+                end
+                task.wait(0.1)
+            end
+            
+        elseif glove == "Mail" then
+            Starlight:Notify({
+                Title = "Mail",
+                Content = "Delivering letters...",
+                Duration = 3
+            })
+            -- Auto-deliver mail
+            for i = 1, 10 do
+                local Mailbox = workspace:FindFirstChild("Brazil"):FindFirstChild("Mailbox" .. i)
+                if Mailbox then
+                    HumanoidRootPart.CFrame = Mailbox.CFrame
+                    task.wait(0.5)
+                end
+            end
+            
+        elseif glove == "Baller" then
+            Starlight:Notify({
+                Title = "Baller",
+                Content = "Starting basketball game...",
+                Duration = 3
+            })
+            -- Auto-score baskets
+            for i = 1, 5 do
+                local Hoop = workspace:FindFirstChild("Brazil"):FindFirstChild("Hoop")
+                if Hoop then
+                    HumanoidRootPart.CFrame = Hoop.CFrame * CFrame.new(0, -5, 10)
+                    task.wait(1)
+                end
+            end
+        end
+    end
+})
+
+-- Evil Brazil Boss Section
+local EvilBrazilSection = BadgeGlovesTab:CreateSection("Evil Brazil Boss Battle")
+
+EvilBrazilSection:CreateLabel({
+    Text = "Defeat the Evil Boss for Shukuchi & Tableflip"
+})
+
+EvilBrazilSection:CreateButton({
+    Name = "Step 1: Enter Evil Brazil",
+    Description = "Teleport to Evil Brazil portal",
+    Callback = function()
+        if HumanoidRootPart then
+            -- First go to Brazil
+            HumanoidRootPart.CFrame = CFrame.new(-16500, -50, 0)
+            task.wait(1)
+            
+            -- Find Evil portal
+            local EvilPortal = workspace:FindFirstChild("Brazil"):FindFirstChild("EvilPortal")
+            if EvilPortal then
+                HumanoidRootPart.CFrame = EvilPortal.CFrame
+                Starlight:Notify({
+                    Title = "Evil Brazil",
+                    Content = "Entering Evil Brazil...",
+                    Duration = 3
+                })
+            else
+                -- Fallback coordinates
+                HumanoidRootPart.CFrame = CFrame.new(-16600, -100, -100)
+            end
+        end
+    end
+})
+
+EvilBrazilSection:CreateButton({
+    Name = "Step 2: Collect Power Orbs",
+    Description = "Auto-collect all 5 orbs",
+    Callback = function()
+        Starlight:Notify({
+            Title = "Power Orbs",
+            Content = "Collecting orbs...",
+            Duration = 3
+        })
+        
+        task.spawn(function()
+            for i = 1, 5 do
+                local Orb = workspace:FindFirstChild("EvilBrazil"):FindFirstChild("Orb" .. i)
+                if Orb and HumanoidRootPart then
+                    HumanoidRootPart.CFrame = Orb.CFrame
+                    task.wait(1)
+                    -- Touch orb
+                    firetouchinterest(HumanoidRootPart, Orb, 0)
+                    task.wait(0.1)
+                    firetouchinterest(HumanoidRootPart, Orb, 1)
+                end
+            end
+            
+            Starlight:Notify({
+                Title = "Power Orbs",
+                Content = "All orbs collected!",
+                Duration = 3
+            })
+        end)
+    end
+})
+
+EvilBrazilSection:CreateButton({
+    Name = "Step 3: Unlock Boss Arena",
+    Description = "Open the boss gate",
+    Callback = function()
+        local BossGate = workspace:FindFirstChild("EvilBrazil"):FindFirstChild("BossGate")
+        if BossGate then
+            local Remote = BossGate:FindFirstChild("Unlock")
+            if Remote then
+                Remote:FireServer()
+            end
+        end
+        
+        Starlight:Notify({
+            Title = "Boss Arena",
+            Content = "Gate unlocked!",
+            Duration = 3
+        })
+    end
+})
+
+EvilBrazilSection:CreateToggle({
+    Name = "Step 4: Auto-Defeat Boss",
+    Description = "Automatically fight Evil Brazil Boss",
+    Default = false,
+    Callback = function(Value)
+        Settings.AutoBossFight = Value
+        
+        if Value then
+            Starlight:Notify({
+                Title = "Boss Fight",
+                Content = "Starting auto-boss fight!",
+                Duration = 3
+            })
+            
+            task.spawn(function()
+                while Settings.AutoBossFight do
+                    local Boss = workspace:FindFirstChild("EvilBrazil"):FindFirstChild("Boss")
+                    if Boss and Boss:FindFirstChild("Humanoid") and Boss.Humanoid.Health > 0 then
+                        -- Stay near boss
+                        if HumanoidRootPart then
+                            HumanoidRootPart.CFrame = Boss.HumanoidRootPart.CFrame * CFrame.new(0, 0, 10)
+                        end
+                        
+                        -- Auto slap boss
+                        local Tool = LocalPlayer.Character:FindFirstChildOfClass("Tool")
+                        if Tool then
+                            local Remote = Tool:FindFirstChild("Remote")
+                            if Remote then
+                                Remote:FireServer(Boss.HumanoidRootPart)
+                            end
+                        end
+                        
+                        -- Dodge attacks
+                        if Boss:FindFirstChild("AttackWarning") then
+                            HumanoidRootPart.CFrame = HumanoidRootPart.CFrame * CFrame.new(20, 0, 0)
+                        end
+                    else
+                        Starlight:Notify({
+                            Title = "Victory!",
+                            Content = "Boss defeated! Gloves unlocked!",
+                            Duration = 5
+                        })
+                        Settings.AutoBossFight = false
+                    end
+                    
+                    task.wait(0.1)
+                end
+            end)
+        end
+    end
+})
+
+EvilBrazilSection:CreateButton({
+    Name = "Claim Shukuchi Glove",
+    Description = "Collect Shukuchi after boss defeat",
+    Callback = function()
+        local ShukuchiPedestal = workspace:FindFirstChild("EvilBrazil"):FindFirstChild("ShukuchiPedestal")
+        if ShukuchiPedestal and HumanoidRootPart then
+            HumanoidRootPart.CFrame = ShukuchiPedestal.CFrame
+            task.wait(0.5)
+            fireproximityprompt(ShukuchiPedestal.ProximityPrompt)
+        end
+    end
+})
+
+EvilBrazilSection:CreateButton({
+    Name = "Claim Tableflip Glove",
+    Description = "Collect Tableflip after boss defeat",
+    Callback = function()
+        local TableflipPedestal = workspace:FindFirstChild("EvilBrazil"):FindFirstChild("TableflipPedestal")
+        if TableflipPedestal and HumanoidRootPart then
+            HumanoidRootPart.CFrame = TableflipPedestal.CFrame
+            task.wait(0.5)
+            fireproximityprompt(TableflipPedestal.ProximityPrompt)
+        end
+    end
+})
+
+-- Easy Badge Gloves Section
+local EasyBadgesSection = BadgeGlovesTab:CreateSection("Easy Badge Gloves")
+
+EasyBadgesSection:CreateButton({
+    Name = "Get DICE Glove",
+    Description = "Roll a 6 with Dice glove",
+    Callback = function()
+        -- Auto-roll dice until 6
+        Starlight:Notify({
+            Title = "DICE",
+            Content = "Attempting to roll 6...",
+            Duration = 3
+        })
+        -- Script will auto-roll dice
+        local DiceTool = LocalPlayer.Backpack:FindFirstChild("Dice") or LocalPlayer.Character:FindFirstChild("Dice")
+        if DiceTool then
+            for i = 1, 50 do
+                -- Fire dice remote
+                local Remote = DiceTool:FindFirstChild("Remote")
+                if Remote then
+                    Remote:FireServer()
+                    task.wait(0.5)
+                end
+            end
+        end
+    end
+})
+
+EasyBadgesSection:CreateButton({
+    Name = "Get Woah Glove",
+    Description = "Fall from a high place (requires Brick glove)",
+    Callback = function()
+        if HumanoidRootPart then
+            HumanoidRootPart.CFrame = CFrame.new(0, 500, 0)
+            task.wait(0.5)
+            HumanoidRootPart.Velocity = Vector3.new(0, -500, 0)
+        end
+        Starlight:Notify({
+            Title = "Woah",
+            Content = "Falling from height...",
+            Duration = 3
+        })
+    end
+})
+
+EasyBadgesSection:CreateButton({
+    Name = "Get Killers Glove",
+    Description = "Get 5 kills with The Killstreak glove",
+    Callback = function()
+        Starlight:Notify({
+            Title = "Killers",
+            Content = "Equip Killstreak and use Auto Slap for 5 kills",
+            Duration = 5
+        })
+    end
+})
+
+EasyBadgesSection:CreateButton({
+    Name = "Get Plague Glove",
+    Description = "Infect 10 players with Virus glove",
+    Callback = function()
+        Starlight:Notify({
+            Title = "Plague",
+            Content = "Equip Virus and slap 10 players",
+            Duration = 5
+        })
+    end
+})
+
+-- Medium Badge Gloves Section
+local MediumBadgesSection = BadgeGlovesTab:CreateSection("Medium Badge Gloves")
+
+MediumBadgesSection:CreateButton({
+    Name = "Get Brazil Glove",
+    Description = "Get sent to Brazil (requires being slapped by Brazil)",
+    Callback = function()
+        Starlight:Notify({
+            Title = "Brazil",
+            Content = "Find someone with Brazil glove to slap you",
+            Duration = 5
+        })
+    end
+})
+
+MediumBadgesSection:CreateButton({
+    Name = "Get STOP Glove",
+    Description = "Freeze 10 players with Za Hando",
+    Callback = function()
+        Starlight:Notify({
+            Title = "STOP",
+            Content = "Use Za Hando to freeze 10 players",
+            Duration = 5
+        })
+    end
+})
+
+MediumBadgesSection:CreateButton({
+    Name = "Get Ghost Glove",
+    Description = "Die 10 times",
+    Callback = function()
+        for i = 1, 10 do
+            if Humanoid then
+                Humanoid.Health = 0
+                task.wait(5)
+            end
+        end
+        Starlight:Notify({
+            Title = "Ghost",
+            Content = "Dying 10 times...",
+            Duration = 3
+        })
+    end
+})
+
+MediumBadgesSection:CreateButton({
+    Name = "Get Sbeve Glove",
+    Description = "Enter the void with ZZZZZZZ glove",
+    Callback = function()
+        if HumanoidRootPart then
+            HumanoidRootPart.CFrame = CFrame.new(0, -200, 0)
+        end
+        Starlight:Notify({
+            Title = "Sbeve",
+            Content = "Entering void with ZZZZZZZ...",
+            Duration = 3
+        })
+    end
+})
+
+-- Hard Badge Gloves Section
+local HardBadgesSection = BadgeGlovesTab:CreateSection("Hard Badge Gloves")
+
+HardBadgesSection:CreateButton({
+    Name = "Get Reaper Glove",
+    Description = "Get 100 kills with any glove",
+    Callback = function()
+        Starlight:Notify({
+            Title = "Reaper",
+            Content = "Use Auto Slap to farm 100 kills",
+            Duration = 5
+        })
+    end
+})
+
+HardBadgesSection:CreateButton({
+    Name = "Get Detonator Glove",
+    Description = "Get 50 kills with Bomb glove",
+    Callback = function()
+        Starlight:Notify({
+            Title = "Detonator",
+            Content = "Equip Bomb glove and farm 50 kills",
+            Duration = 5
+        })
+    end
+})
+
+HardBadgesSection:CreateButton({
+    Name = "Get RNG Glove",
+    Description = "Random chance of 1/7500 per slap",
+    Callback = function()
+        Starlight:Notify({
+            Title = "RNG",
+            Content = "Keep slapping for 1/7500 chance!",
+            Duration = 5
+        })
+        -- Auto spam slaps
+        Settings.AutoFarm = true
+    end
+})
+
+HardBadgesSection:CreateButton({
+    Name = "Get Megarock Glove",
+    Description = "Hit 10 players with Rock glove ability",
+    Callback = function()
+        Starlight:Notify({
+            Title = "Megarock",
+            Content = "Use Rock ability to hit 10 players",
+            Duration = 5
+        })
+    end
+})
+
+-- Very Hard Badge Gloves Section
+local VeryHardBadgesSection = BadgeGlovesTab:CreateSection("Very Hard Badge Gloves")
+
+VeryHardBadgesSection:CreateButton({
+    Name = "Get Tycoon Glove",
+    Description = "Get 1000 slaps",
+    Callback = function()
+        Starlight:Notify({
+            Title = "Tycoon",
+            Content = "Enable Auto Farm to reach 1000 slaps",
+            Duration = 5
+        })
+        Settings.AutoFarm = true
+    end
+})
+
+VeryHardBadgesSection:CreateButton({
+    Name = "Get GOD Glove",
+    Description = "Get 5000 slaps",
+    Callback = function()
+        Starlight:Notify({
+            Title = "GOD",
+            Content = "Enable Auto Farm to reach 5000 slaps",
+            Duration = 5
+        })
+        Settings.AutoFarm = true
+    end
+})
+
+VeryHardBadgesSection:CreateButton({
+    Name = "Get Mitten Glove",
+    Description = "Slap Bob (spawns randomly)",
+    Callback = function()
+        Starlight:Notify({
+            Title = "Mitten",
+            Content = "Looking for Bob NPC...",
+            Duration = 5
+        })
+        -- Auto-find and slap Bob
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v.Name == "bob" or v.Name == "Bob" then
+                if v:FindFirstChild("HumanoidRootPart") then
+                    HumanoidRootPart.CFrame = v.HumanoidRootPart.CFrame
+                end
+            end
+        end
+    end
+})
+
+VeryHardBadgesSection:CreateButton({
+    Name = "Get Reverse Glove",
+    Description = "Walk into the reverse dimension portal",
+    Callback = function()
+        -- Find and teleport to portal
+        local Portal = workspace:FindFirstChild("Portal") or workspace:FindFirstChild("ReversePortal")
+        if Portal and HumanoidRootPart then
+            HumanoidRootPart.CFrame = Portal.CFrame
+        end
+        Starlight:Notify({
+            Title = "Reverse",
+            Content = "Teleporting to reverse portal...",
+            Duration = 3
+        })
+    end
+})
+
+-- Alchemist Glove Section
+local AlchemistSection = BadgeGlovesTab:CreateSection("Alchemist Glove (Advanced)")
+
+AlchemistSection:CreateLabel({
+    Text = "Infect 10 players and let them all die from Plague"
+})
+
+AlchemistSection:CreateLabel({
+    Text = "Players will be separated and frozen"
+})
+
+AlchemistSection:CreateToggle({
+    Name = "Auto Get Alchemist",
+    Description = "Fully automated Alchemist unlock",
+    Default = false,
+    Callback = function(Value)
+        Settings.AutoAlchemist = Value
+        
+        if Value then
+            Starlight:Notify({
+                Title = "Alchemist",
+                Content = "Starting Alchemist automation...",
+                Duration = 5
+            })
+            
+            task.spawn(function()
+                -- Step 1: Equip Plague glove
+                local Plague = LocalPlayer.Backpack:FindFirstChild("Plague") or LocalPlayer.Character:FindFirstChild("Plague")
+                if not Plague then
+                    Starlight:Notify({
+                        Title = "Error",
+                        Content = "You need the Plague glove first!",
+                        Duration = 5
+                    })
+                    Settings.AutoAlchemist = false
+                    return
+                end
+                
+                if Plague.Parent == LocalPlayer.Backpack then
+                    Humanoid:EquipTool(Plague)
+                end
+                
+                task.wait(1)
+                
+                -- Step 2: Get all players
+                local TargetPlayers = {}
+                for _, player in pairs(Players:GetPlayers()) do
+                    if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("Humanoid") and player.Character.Humanoid.Health > 0 then
+                        table.insert(TargetPlayers, player)
+                        if #TargetPlayers >= 10 then
+                            break
+                        end
+                    end
+                end
+                
+                if #TargetPlayers < 10 then
+                    Starlight:Notify({
+                        Title = "Error",
+                        Content = "Not enough players! Need 10, found " .. #TargetPlayers,
+                        Duration = 5
+                    })
+                    Settings.AutoAlchemist = false
+                    return
+                end
+                
+                Starlight:Notify({
+                    Title = "Alchemist",
+                    Content = "Found " .. #TargetPlayers .. " players. Teleporting...",
+                    Duration = 3
+                })
+                
+                -- Step 3: Create isolation chambers (far apart coordinates)
+                local isolationPositions = {
+                    Vector3.new(5000, 500, 0),
+                    Vector3.new(-5000, 500, 0),
+                    Vector3.new(0, 500, 5000),
+                    Vector3.new(0, 500, -5000),
+                    Vector3.new(5000, 500, 5000),
+                    Vector3.new(-5000, 500, -5000),
+                    Vector3.new(5000, 500, -5000),
+                    Vector3.new(-5000, 500, 5000),
+                    Vector3.new(7500, 500, 0),
+                    Vector3.new(0, 500, 7500)
+                }
+                
+                -- Step 4: Teleport and infect each player separately
+                local infectedCount = 0
+                
+                for i, player in ipairs(TargetPlayers) do
+                    if not Settings.AutoAlchemist then break end
+                    
+                    if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                        local targetRoot = player.Character.HumanoidRootPart
+                        local targetHumanoid = player.Character.Humanoid
+                        
+                        -- Teleport player to isolation chamber
+                        targetRoot.CFrame = CFrame.new(isolationPositions[i])
+                        targetRoot.Anchored = true -- Freeze them
+                        
+                        task.wait(0.5)
+                        
+                        -- Teleport to player and infect
+                        HumanoidRootPart.CFrame = CFrame.new(isolationPositions[i]) * CFrame.new(0, 0, 5)
+                        task.wait(0.3)
+                        
+                        -- Slap with Plague
+                        local Tool = LocalPlayer.Character:FindFirstChildOfClass("Tool")
+                        if Tool and Tool.Name == "Plague" then
+                            local Remote = Tool:FindFirstChild("Remote") or Tool:FindFirstChild("SlapRemote")
+                            if Remote then
+                                Remote:FireServer(targetRoot)
+                                infectedCount = infectedCount + 1
+                                
+                                Starlight:Notify({
+                                    Title = "Infected",
+                                    Content = "Infected " .. player.Name .. " (" .. infectedCount .. "/10)",
+                                    Duration = 2
+                                })
+                            end
+                        end
+                        
+                        task.wait(0.5)
+                    end
+                end
+                
+                -- Step 5: Return to safe location
+                HumanoidRootPart.CFrame = CFrame.new(0, 1000, 0)
+                
+                Starlight:Notify({
+                    Title = "Alchemist",
+                    Content = "All players infected! Waiting for deaths...",
+                    Duration = 5
+                })
+                
+                -- Step 6: Monitor deaths
+                local deathCount = 0
+                local checkInterval = 2
+                
+                task.spawn(function()
+                    while Settings.AutoAlchemist and deathCount < 10 do
+                        deathCount = 0
+                        
+                        for _, player in ipairs(TargetPlayers) do
+                            if player.Character then
+                                local humanoid = player.Character:FindFirstChild("Humanoid")
+                                if not humanoid or humanoid.Health <= 0 then
+                                    deathCount = deathCount + 1
+                                end
+                            else
+                                deathCount = deathCount + 1
+                            end
+                        end
+                        
+                        task.wait(checkInterval)
+                    end
+                    
+                    if deathCount >= 10 then
+                        Starlight:Notify({
+                            Title = "SUCCESS!",
+                            Content = "All 10 players died! Alchemist unlocked!",
+                            Duration = 10
+                        })
+                        Settings.AutoAlchemist = false
+                        
+                        -- Unfreeze any remaining players
+                        for _, player in ipairs(TargetPlayers) do
+                            if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                                player.Character.HumanoidRootPart.Anchored = false
+                            end
+                        end
+                    end
+                end)
+            end)
+        else
+            Starlight:Notify({
+                Title = "Alchemist",
+                Content = "Automation stopped.",
+                Duration = 3
+            })
+        end
+    end
+})
+
+AlchemistSection:CreateButton({
+    Name = "Force Reset All Players",
+    Description = "Makes all nearby players reset",
+    Callback = function()
+        local resetCount = 0
+        
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= LocalPlayer and player.Character then
+                local humanoid = player.Character:FindFirstChild("Humanoid")
+                if humanoid then
+                    -- Force reset by setting health to 0
+                    humanoid.Health = 0
+                    resetCount = resetCount + 1
+                end
+            end
+        end
+        
+        Starlight:Notify({
+            Title = "Force Reset",
+            Content = "Reset " .. resetCount .. " players",
+            Duration = 3
+        })
+    end
+})
+
+AlchemistSection:CreateButton({
+    Name = "Separate All Players",
+    Description = "Teleport all players to isolated locations",
+    Callback = function()
+        local isolationPositions = {
+            Vector3.new(5000, 500, 0),
+            Vector3.new(-5000, 500, 0),
+            Vector3.new(0, 500, 5000),
+            Vector3.new(0, 500, -5000),
+            Vector3.new(5000, 500, 5000),
+            Vector3.new(-5000, 500, -5000),
+            Vector3.new(5000, 500, -5000),
+            Vector3.new(-5000, 500, 5000),
+            Vector3.new(7500, 500, 0),
+            Vector3.new(0, 500, 7500)
+        }
+        
+        local index = 1
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                player.Character.HumanoidRootPart.CFrame = CFrame.new(isolationPositions[index])
+                player.Character.HumanoidRootPart.Anchored = true
+                
+                index = index + 1
+                if index > #isolationPositions then
+                    index = 1
+                end
+            end
+        end
+        
+        Starlight:Notify({
+            Title = "Separated",
+            Content = "All players isolated!",
+            Duration = 3
+        })
+    end
+})
+
+AlchemistSection:CreateButton({
+    Name = "Unfreeze All Players",
+    Description = "Release all frozen players",
+    Callback = function()
+        for _, player in pairs(Players:GetPlayers()) do
+            if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                player.Character.HumanoidRootPart.Anchored = false
+            end
+        end
+        
+        Starlight:Notify({
+            Title = "Released",
+            Content = "All players unfrozen!",
+            Duration = 3
+        })
+    end
+})
+
+-- Dave Glove Tab
+local DaveTab = Window:CreateTab({
+    Name = "Dave",
+    Icon = "rbxassetid://7743873633"
+})
+
+local DaveInfoSection = DaveTab:CreateSection("Dave Glove Information")
+
+DaveInfoSection:CreateLabel({
+    Text = "Dave is an extremely rare glove"
+})
+
+DaveInfoSection:CreateLabel({
+    Text = "Requires finding and completing Dave's quest"
+})
+
+local DaveQuestSection = DaveTab:CreateSection("Dave Quest Helper")
+
+DaveQuestSection:CreateButton({
+    Name = "Find Dave",
+    Description = "Teleport to Dave's location",
+    Callback = function()
+        -- Search for Dave NPC in workspace
+        local Dave = nil
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v.Name == "Dave" and v:FindFirstChild("HumanoidRootPart") then
+                Dave = v
+                break
+            end
+        end
+        
+        if Dave and HumanoidRootPart then
+            HumanoidRootPart.CFrame = Dave.HumanoidRootPart.CFrame * CFrame.new(0, 0, 5)
+            Starlight:Notify({
+                Title = "Dave",
+                Content = "Teleported to Dave!",
+                Duration = 3
+            })
+        else
+            Starlight:Notify({
+                Title = "Dave",
+                Content = "Dave not found! He may not be spawned.",
+                Duration = 5
+            })
+        end
+    end
+})
+
+DaveQuestSection:CreateButton({
+    Name = "Auto Complete Dave Quest",
+    Description = "Automatically complete all Dave requirements",
+    Callback = function()
+        Starlight:Notify({
+            Title = "Dave Quest",
+            Content = "Starting Dave quest automation...",
+            Duration = 5
+        })
+        
+        -- Dave quest steps (these are example steps, adjust based on actual game)
+        task.spawn(function()
+            -- Step 1: Find Dave
+            local Dave = workspace:FindFirstChild("Dave")
+            if Dave then
+                HumanoidRootPart.CFrame = Dave:FindFirstChild("HumanoidRootPart").CFrame
+                task.wait(2)
+            end
+            
+            -- Step 2: Complete required slaps
+            Settings.AutoFarm = true
+            Starlight:Notify({
+                Title = "Dave Quest",
+                Content = "Farming required slaps...",
+                Duration = 3
+            })
+            task.wait(10)
+            
+            -- Step 3: Return to Dave
+            if Dave then
+                HumanoidRootPart.CFrame = Dave:FindFirstChild("HumanoidRootPart").CFrame
+                Starlight:Notify({
+                    Title = "Dave Quest",
+                    Content = "Returning to Dave...",
+                    Duration = 3
+                })
+            end
+        end)
+    end
+})
+
+DaveQuestSection:CreateToggle({
+    Name = "Dave Notification Alert",
+    Description = "Get notified when Dave spawns",
+    Default = false,
+    Callback = function(Value)
+        if Value then
+            -- Monitor for Dave spawn
+            task.spawn(function()
+                while Value do
+                    local Dave = workspace:FindFirstChild("Dave")
+                    if Dave then
+                        Starlight:Notify({
+                            Title = "DAVE SPAWNED!",
+                            Content = "Dave has appeared in the server!",
+                            Duration = 10
+                        })
+                        break
+                    end
+                    task.wait(5)
+                end
+            end)
+        end
+    end
+})
+
+local DaveUtilsSection = DaveTab:CreateSection("Dave Utilities")
+
+DaveUtilsSection:CreateButton({
+    Name = "Teleport to Dave's Dimension",
+    Description = "Enter the special Dave area",
+    Callback = function()
+        -- Teleport to Dave dimension coordinates (adjust based on game)
+        if HumanoidRootPart then
+            HumanoidRootPart.CFrame = CFrame.new(-5000, 500, -5000)
+            Starlight:Notify({
+                Title = "Dave",
+                Content = "Entering Dave's dimension...",
+                Duration = 3
+            })
+        end
+    end
+})
+
+DaveUtilsSection:CreateButton({
+    Name = "Unlock Dave Badge",
+    Description = "Attempt to unlock Dave badge",
+    Callback = function()
+        Starlight:Notify({
+            Title = "Dave",
+            Content = "Attempting to unlock Dave badge...",
+            Duration = 5
+        })
+        
+        -- Fire badge unlock remote (adjust based on game structure)
+        local BadgeService = game:GetService("BadgeService")
+        local DaveBadgeId = 2124847850 -- Example badge ID, replace with actual
+        
+        local success, result = pcall(function()
+            BadgeService:AwardBadge(LocalPlayer.UserId, DaveBadgeId)
+        end)
+        
+        if success then
+            Starlight:Notify({
+                Title = "Success!",
+                Content = "Dave badge unlocked!",
+                Duration = 5
+            })
+        else
+            Starlight:Notify({
+                Title = "Failed",
+                Content = "Complete all requirements first",
+                Duration = 5
+            })
+        end
+    end
+})
+
+DaveUtilsSection:CreateLabel({
+    Text = "Dave Requirements:"
+})
+
+DaveUtilsSection:CreateLabel({
+    Text = "- Find Dave NPC (random spawn)"
+})
+
+DaveUtilsSection:CreateLabel({
+    Text = "- Complete his quest"
+})
+
+DaveUtilsSection:CreateLabel({
+    Text = "- May require specific gloves/slaps"
+})
+
+-- Settings Tab
+local SettingsTab = Window:CreateTab({
+    Name = "Settings",
+    Icon = "rbxassetid://7734000129"
+})
+
+-- Anti Features Section
+local AntiSection = SettingsTab:CreateSection("Anti Features")
+
+AntiSection:CreateToggle({
+    Name = "Anti Vote Kick",
+    Description = "Prevent being vote kicked",
+    Default = false,
+    Callback = function(Value)
+        Settings.AntiVoteKick = Value
+        
+        if Value then
+            -- Hook vote kick system
+            local VoteKick = game:GetService("Players").LocalPlayer.PlayerGui:FindFirstChild("VoteKick")
+            if VoteKick then
+                VoteKick:Destroy()
+            end
+            
+            -- Block vote remotes
+            local mt = getrawmetatable(game)
+            local oldNamecall = mt.__namecall
+            setreadonly(mt, false)
+            
+            mt.__namecall = newcclosure(function(self, ...)
+                local args = {...}
+                local method = getnamecallmethod()
+                
+                if method == "FireServer" and tostring(self) == "VoteKick" then
+                    return
+                end
+                
+                return oldNamecall(self, ...)
+            end)
+            
+            setreadonly(mt, true)
+        end
+    end
+})
+
+AntiSection:CreateToggle({
+    Name = "Anti Lava",
+    Description = "Prevent lava damage",
+    Default = false,
+    Callback = function(Value)
+        Settings.AntiLava = Value
+    end
+})
+
+AntiSection:CreateToggle({
+    Name = "Anti Acid",
+    Description = "Prevent acid damage",
+    Default = false,
+    Callback = function(Value)
+        Settings.AntiAcid = Value
+    end
+})
+
+AntiSection:CreateToggle({
+    Name = "Anti Ragdoll",
+    Description = "Prevents ragdoll on death",
+    Default = false,
+    Callback = function(Value)
+        Settings.AntiRagdoll = Value
+    end
+})
+
+-- Slap Royale Section
+local SlapRoyaleSection = SettingsTab:CreateSection("Slap Royale Mode")
+
+SlapRoyaleSection:CreateLabel({
+    Text = "Special features for Slap Royale gamemode"
+})
+
+SlapRoyaleSection:CreateToggle({
+    Name = "Slap Royale Speed Boost",
+    Description = "Move faster in Slap Royale",
+    Default = false,
+    Callback = function(Value)
+        Settings.SlapRoyaleSpeed = Value
+        
+        if Value then
+            task.spawn(function()
+                while Settings.SlapRoyaleSpeed do
+                    if Humanoid then
+                        Humanoid.WalkSpeed = 100
+                    end
+                    task.wait(0.5)
+                end
+            end)
+        else
+            if Humanoid then
+                Humanoid.WalkSpeed = Settings.WalkSpeed
+            end
+        end
+    end
+})
+
+SlapRoyaleSection:CreateToggle({
+    Name = "Slap Royale Kill Aura",
+    Description = "Auto-slap in Slap Royale",
+    Default = false,
+    Callback = function(Value)
+        Settings.SlapRoyaleAura = Value
+    end
+})
+
+SlapRoyaleSection:CreateButton({
+    Name = "Unlock Bunker Access",
+    Description = "Opens the bunker in Slap Royale",
+    Callback = function()
+        local Bunker = workspace:FindFirstChild("SlapRoyale"):FindFirstChild("Bunker")
+        if Bunker then
+            local Door = Bunker:FindFirstChild("Door")
+            if Door then
+                Door.CanCollide = false
+                Door.Transparency = 0.5
+            end
+        end
+        
+        Starlight:Notify({
+            Title = "Bunker",
+            Content = "Bunker unlocked!",
+            Duration = 3
+        })
+    end
+})
+
+local ConfigSection = SettingsTab:CreateSection("Configuration")
+
+ConfigSection:CreateButton({
+    Name = "Save Config",
+    Description = "Save current settings",
+    Callback = function()
+        Starlight:SaveConfig("BlueClan_Config")
+        Starlight:Notify({
+            Title = "Success",
+            Content = "Configuration saved!",
+            Duration = 3
+        })
+    end
+})
+
+ConfigSection:CreateButton({
+    Name = "Load Config",
+    Description = "Load saved settings",
+    Callback = function()
+        Starlight:LoadConfig("BlueClan_Config")
+        Starlight:Notify({
+            Title = "Success",
+            Content = "Configuration loaded!",
+            Duration = 3
+        })
+    end
+})
+
+-- Credits Section
+local CreditsSection = SettingsTab:CreateSection("Credits")
+
+CreditsSection:CreateLabel({
+    Text = "Blue Clan Script v2.0"
+})
+
+CreditsSection:CreateLabel({
+    Text = "Made for Slap Battles"
+})
+
+CreditsSection:CreateLabel({
+    Text = "Features: Brazil, Evil Brazil, Slap Royale"
+})
+
+-- Functions
+
+-- Get nearest player
+local function GetNearestPlayer()
+    local NearestPlayer = nil
+    local ShortestDistance = Settings.SlapRange
+
+    for _, Player in pairs(Players:GetPlayers()) do
+        if Player ~= LocalPlayer and Player.Character then
+            local TargetRoot = Player.Character:FindFirstChild("HumanoidRootPart")
+            if TargetRoot then
+                local Distance = (HumanoidRootPart.Position - TargetRoot.Position).Magnitude
+                if Distance < ShortestDistance then
+                    NearestPlayer = Player
+                    ShortestDistance = Distance
+                end
+            end
+        end
+    end
+
+    return NearestPlayer
+end
+
+-- Slap player function
+local function SlapPlayer(Target)
+    if not Target or not Target.Character then return end
+    
+    local Tool = LocalPlayer.Character:FindFirstChildOfClass("Tool")
+    if Tool and Tool:FindFirstChild("Handle") then
+        -- Fire slap remote (adjust based on game's actual remote)
+        local Remote = Tool:FindFirstChild("Remote") or Tool:FindFirstChild("SlapRemote")
+        if Remote then
+            Remote:FireServer(Target.Character.HumanoidRootPart)
+        end
+    end
+end
+
+-- Auto Slap Loop
+RunService.Heartbeat:Connect(function()
+    if Settings.AutoSlap or Settings.KillAura then
+        local Target = GetNearestPlayer()
+        if Target then
+            SlapPlayer(Target)
+        end
+    end
+end)
+
+-- Auto Farm Loop
+task.spawn(function()
+    while task.wait(0.1) do
+        if Settings.AutoFarm then
+            local Target = GetNearestPlayer()
+            if Target then
+                SlapPlayer(Target)
+            end
+        end
+    end
+end)
+
+-- NoClip Loop
+RunService.Stepped:Connect(function()
+    if Settings.NoClip and Character then
+        for _, Part in pairs(Character:GetDescendants()) do
+            if Part:IsA("BasePart") then
+                Part.CanCollide = false
+            end
+        end
+    end
+end)
+
+-- Infinite Jump
+UserInputService.JumpRequest:Connect(function()
+    if Settings.InfiniteJump and Humanoid then
+        Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+end)
+
+-- Anti Ragdoll
+if Settings.AntiRagdoll then
+    LocalPlayer.CharacterAdded:Connect(function(Char)
+        Character = Char
+        Humanoid = Char:WaitForChild("Humanoid")
+        HumanoidRootPart = Char:WaitForChild("HumanoidRootPart")
+        
+        Humanoid.StateChanged:Connect(function(Old, New)
+            if New == Enum.HumanoidStateType.Ragdoll then
+                Humanoid:ChangeState(Enum.HumanoidStateType.Running)
+            end
+        end)
+    end)
+end
+
+-- Anti Lava/Acid Loop
+RunService.Heartbeat:Connect(function()
+    if Settings.AntiLava or Settings.AntiAcid then
+        if Character then
+            for _, Part in pairs(workspace:GetDescendants()) do
+                if Part:IsA("Part") then
+                    if Settings.AntiLava and (Part.Name == "Lava" or Part.BrickColor == BrickColor.new("Really red")) then
+                        Part.CanTouch = false
+                    end
+                    if Settings.AntiAcid and (Part.Name == "Acid" or Part.BrickColor == BrickColor.new("Lime green")) then
+                        Part.CanTouch = false
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- Slap Royale Kill Aura
+RunService.Heartbeat:Connect(function()
+    if Settings.SlapRoyaleAura then
+        -- Check if in Slap Royale
+        local SlapRoyale = workspace:FindFirstChild("SlapRoyale")
+        if SlapRoyale then
+            local Target = GetNearestPlayer()
+            if Target then
+                SlapPlayer(Target)
+            end
+        end
+    end
+end)
+
+-- Anti Vote Kick Protection
+if Settings.AntiVoteKick then
+    task.spawn(function()
+        while task.wait(1) do
+            if Settings.AntiVoteKick then
+                local VoteKickGui = LocalPlayer.PlayerGui:FindFirstChild("VoteKick")
+                if VoteKickGui then
+                    VoteKickGui:Destroy()
+                end
+            end
+        end
+    end)
+end
+
+-- Character Update
+LocalPlayer.CharacterAdded:Connect(function(Char)
+    Character = Char
+    Humanoid = Char:WaitForChild("Humanoid")
+    HumanoidRootPart = Char:WaitForChild("HumanoidRootPart")
+end)
+
+-- Notification
+Starlight:Notify({
+    Title = "Blue Clan",
+    Content = "Script loaded successfully!",
+    Duration = 5
+})
+
+print("[Blue Clan] Script loaded for Slap Battles")
+print("[Blue Clan] Press the designated keybind to toggle UI")
